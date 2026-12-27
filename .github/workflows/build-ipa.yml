@@ -1,0 +1,17 @@
+name: Build unsigned IPA
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -project MocaDemo.xcodeproj -scheme MocaDemo -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/MocaDemo.app Payload/
+          zip -r MocaDemo-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MocaDemo-unsigned-ipa
+          path: MocaDemo-unsigned.ipa
